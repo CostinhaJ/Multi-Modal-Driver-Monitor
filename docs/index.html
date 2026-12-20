@@ -90,7 +90,7 @@
     </defs>
   </svg><div id="vis-container"><style>
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:720px;margin:0 auto}
+.wrap{max-width:760px;margin:0 auto}
 .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
 .lg span{display:flex;align-items:center;gap:5px}
 .lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -102,10 +102,10 @@
 .hd{font-size:12px;fill:var(--text-secondary);font-weight:500}
 .lk{transition:stroke-opacity .15s}
 </style>
-<h2 class="sr-only">Diagrama de Sankey do espaço comum entre sensores, dados, features, dimensões e aptidão do condutor, com EEG, radar mmWave interno e LIDAR externo, segundo Halin et al. (2021)</h2>
+<h2 class="sr-only">Diagrama de Sankey: sensores, dados, features, dimensões do estado do condutor, nível ou escala de cada dimensão e aptidão por nível SAE (apto a conduzir nos níveis 0 a 2, apto a retomar o controlo no nível 3), segundo Halin et al. (2021)</h2>
 <div class="wrap">
 <div class="lg" id="lg"></div>
-<svg id="sk" width="100%" viewBox="0 0 680 690" role="img" aria-label="Sankey em cinco etapas: onze sensores, dez tipos de dados, dezasseis features, cinco dimensões do estado do condutor (sonolência 35, distração 33, carga mental 24, emoções 20, sob influência 15 referências) e a aptidão do condutor. O EEG alimenta sonolência, carga mental, distração e emoções; o radar mmWave interno alimenta atividade cardíaca e respiração."></svg>
+<svg id="sk" width="100%" viewBox="0 0 700 690" role="img" aria-label="Sankey em seis etapas: sensores, dados, features, cinco dimensões do estado do condutor, níveis ou escalas de cada dimensão e duas saídas de aptidão por nível SAE: apto a conduzir (SAE 0 a 2) e apto a retomar o controlo (SAE 3). As larguras até às dimensões e na distração por tipo vêm da Tabela 4; as restantes são ilustrativas."></svg>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
@@ -115,14 +115,15 @@ const dark=tm?tm==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const F={vis:['Imagem / vídeo','#257de0','#338ced'],voz:['Voz / áudio','#f47230','#e76624'],fis:['Fisiológico / RF','#00b894','#00a888'],veic:['Veículo (CAN)','#6a4ce2','#9887ef'],amb:['Ambiente','#f2a600','#d28e05']};
 const C=k=>dark?F[k][2]:F[k][1];
 const GR='#878787';
-document.getElementById('lg').innerHTML=Object.keys(F).map(k=>'<span><i style="background:'+C(k)+'"></i>'+F[k][0]+'</span>').join('')+'<span style="color:var(--text-muted)">Largura = nº de referências (Tabela 4). Passa o rato num nó.</span>';
+document.getElementById('lg').innerHTML=Object.keys(F).map(k=>'<span><i style="background:'+C(k)+'"></i>'+F[k][0]+'</span>').join('')+'<span><i style="background:'+GR+'"></i>Níveis e aptidão (larguras ilustrativas, exceto os tipos de distração)</span><span style="color:var(--text-muted)">Largura = nº de referências (Tabela 4). Passa o rato num nó.</span>';
 const N=[];
-const add=(a,col)=>a.forEach(([id,label,fam,lines])=>N.push({id,label,fam,col,lines}));
+const add=(a,col)=>a.forEach(([id,label,fam,lines,ill])=>N.push({id,label,fam,col,lines,ill}));
 add([['s_cam','Câmara interna','vis'],['s_mic','Microfone','voz'],['s_mmw','mmWave interno','fis'],['s_seat','Assento','fis'],['s_whl','Volante','fis'],['s_belt','Cinto','fis'],['s_wear','Wearable','fis'],['s_eeg','EEG (elétrodos)','fis'],['s_can','CAN bus','veic'],['s_ext','Câmara externa','amb'],['s_lid','LIDAR','amb']],0);
 add([['d_face','Vídeo facial','vis'],['d_ther','Vídeo térmico','vis'],['d_aud','Áudio / fala','voz'],['d_rad','Eco radar mmWave','fis'],['d_prs','Pressão assento','fis'],['d_car','ECG / PPG / BCG','fis'],['d_eeg','Sinal EEG','fis'],['d_eda','Sinal EDA','fis'],['d_can','Sinais CAN','veic'],['d_sce','Cena exterior','amb']],1);
 add([['f_gaze','Olhar (gaze)','vis'],['f_blink','Piscar / PERCLOS','vis'],['f_pupil','Diâm. pupilar','vis'],['f_face','Expr. faciais','vis'],['f_post','Postura cabeça/corpo','vis'],['f_hands','Mãos','vis'],['f_temp','Temp. corporal','vis'],['f_resp','Respiração','vis'],['f_voice','Voz / fala','voz'],['f_heart','Atividade cardíaca','fis'],['f_brain','Atividade cerebral','fis'],['f_eda','Cond. cutânea (EDA)','fis'],['f_wheel','Volante','veic'],['f_lane','Posição na faixa','veic'],['f_speed','Velocidade / travão','veic'],['f_ctx','Contexto (trânsito)','amb']],2);
 add([['x_drow','Sonolência',null,['Sonolência']],['x_mw','Carga mental',null,['Carga','mental']],['x_dist','Distração',null,['Distração']],['x_emo','Emoções',null,['Emoções']],['x_dui','Sob influência',null,['Sob','influência']]],3);
-add([['apt','Aptidão do condutor',null,['Aptidão','do','condutor']]],4);
+add([['n_ale','Alerta',null,null,1],['n_son','Sonolento',null,null,1],['n_bai','Carga baixa',null,null,1],['n_med','Carga média',null,null,1],['n_alt','Carga alta',null,null,1],['n_man','Manual'],['n_vis','Visual'],['n_aud','Auditiva'],['n_cog','Cognitiva'],['n_str','Stress',null,null,1],['n_rai','Raiva',null,null,1],['n_b1','BAC < 0,05',null,null,1],['n_b2','BAC 0,05–0,08',null,null,1],['n_b3','BAC ≥ 0,08',null,null,1]],4);
+add([['a_drive','Apto a conduzir (SAE 0–2)',null,['Apto a','conduzir','SAE 0–2']],['a_take','Apto a retomar controlo (SAE 3)',null,['Apto a','retomar','controlo','SAE 3']]],5);
 const L=[
 ['s_cam','d_face',50],['s_cam','d_ther',6],['s_mic','d_aud',4],['s_mmw','d_rad',4],['s_seat','d_prs',1],['s_seat','d_car',5],['s_whl','d_car',1],['s_belt','d_car',1],['s_wear','d_car',5],['s_wear','d_eda',7],['s_eeg','d_eeg',6],['s_can','d_can',28],['s_ext','d_sce',8],['s_lid','d_sce',1],
 ['d_face','f_gaze',15],['d_face','f_blink',15],['d_face','f_pupil',12],['d_face','f_face',3],['d_face','f_post',3],['d_face','f_hands',1],['d_face','f_heart',1],
@@ -140,21 +141,26 @@ const L=[
 ['f_lane','x_drow',5],['f_lane','x_mw',1],['f_lane','x_dist',5],['f_lane','x_dui',4],
 ['f_speed','x_drow',2],['f_speed','x_dist',5],['f_speed','x_emo',1],['f_speed','x_dui',2],
 ['f_ctx','x_mw',4],
-['x_drow','apt',35],['x_mw','apt',24],['x_dist','apt',33],['x_emo','apt',20],['x_dui','apt',15]];
-const sk=d3.sankey().nodeId(d=>d.id).nodeWidth(10).nodePadding(11).nodeSort(null).nodeAlign(d3.sankeyLeft).extent([[96,34],[672,664]]);
+['x_drow','n_ale',17.5],['x_drow','n_son',17.5],['x_mw','n_bai',8],['x_mw','n_med',8],['x_mw','n_alt',8],
+['x_dist','n_man',2],['x_dist','n_vis',11],['x_dist','n_aud',7],['x_dist','n_cog',13],
+['x_emo','n_str',10],['x_emo','n_rai',10],['x_dui','n_b1',5],['x_dui','n_b2',5],['x_dui','n_b3',5]];
+const lv={n_ale:17.5,n_son:17.5,n_bai:8,n_med:8,n_alt:8,n_man:2,n_vis:11,n_aud:7,n_cog:13,n_str:10,n_rai:10,n_b1:5,n_b2:5,n_b3:5};
+Object.keys(lv).forEach(k=>{L.push([k,'a_drive',lv[k]/2]);L.push([k,'a_take',lv[k]/2]);});
+const sk=d3.sankey().nodeId(d=>d.id).nodeWidth(10).nodePadding(11).nodeSort(null).nodeAlign(d3.sankeyLeft).extent([[92,34],[680,664]]);
 const g=sk({nodes:N.map(d=>({...d})),links:L.map(([s,t,v])=>({source:s,target:t,value:v}))});
-const X=[[96,106],[186,196],[318,328],[462,542],[586,672]];
+const X=[[92,102],[166,176],[290,300],[420,490],[536,546],[624,680]];
 g.nodes.forEach(n=>{n.x0=X[n.col][0];n.x1=X[n.col][1];});
 sk.update(g);
 const lf=l=>l.source.col===0?l.target.fam:(l.source.col<3?l.source.fam:null);
+const ill=l=>(l.source.col===3&&l.source.id!=='x_dist')||l.source.col===4;
 const svg=d3.select('#sk');
 const ln=svg.append('g').attr('fill','none').selectAll('path').data(g.links).join('path').attr('class','lk').attr('d',d3.sankeyLinkHorizontal()).attr('stroke',l=>lf(l)?C(lf(l)):GR).attr('stroke-width',l=>Math.max(1,l.width)).attr('stroke-opacity',.38);
-ln.append('title').text(l=>l.source.label+' → '+l.target.label+' (peso '+l.value+')');
+ln.append('title').text(l=>l.source.label+' → '+l.target.label+' (peso '+Math.round(l.value*10)/10+(ill(l)?', ilustrativo':'')+')');
 const nd=svg.append('g').selectAll('g').data(g.nodes).join('g');
-nd.append('rect').attr('x',n=>n.x0).attr('y',n=>n.y0).attr('width',n=>n.x1-n.x0).attr('height',n=>Math.max(1.5,n.y1-n.y0)).attr('rx',n=>n.col>=3?4:1).attr('fill',n=>n.col<3?C(n.fam):(n.col===3?'var(--bg-neutral)':'var(--text-primary)')).attr('stroke',n=>n.col===3?'var(--border-strong)':'none').attr('stroke-width',.5).append('title').text(n=>n.label+' — '+n.value);
-nd.filter(n=>n.col<3).append('text').attr('class','nl').attr('dominant-baseline','central').attr('x',n=>n.col===0?n.x0-6:n.x1+5).attr('y',n=>(n.y0+n.y1)/2).attr('text-anchor',n=>n.col===0?'end':'start').text(n=>n.label);
-nd.filter(n=>n.col>=3).each(function(n){const t=d3.select(this).append('text').attr('class',n.col===3?'bl':'bi').attr('text-anchor','middle').attr('x',(n.x0+n.x1)/2);const k=n.lines.length,cy=(n.y0+n.y1)/2;n.lines.forEach((s,i)=>t.append('tspan').attr('x',(n.x0+n.x1)/2).attr('y',cy+(i-(k-1)/2)*15).attr('dominant-baseline','central').text(s));});
-['Sensor','Dados','Features','Dimensões','Aptidão'].forEach((h,i)=>svg.append('text').attr('class','hd').attr('x',(X[i][0]+X[i][1])/2).attr('y',18).attr('text-anchor','middle').text(h));
+nd.append('rect').attr('x',n=>n.x0).attr('y',n=>n.y0).attr('width',n=>n.x1-n.x0).attr('height',n=>Math.max(1.5,n.y1-n.y0)).attr('rx',n=>n.col>=3?4:1).attr('fill',n=>n.col<3?C(n.fam):(n.col===5?'var(--text-primary)':(n.col===4?GR:'var(--bg-neutral)'))).attr('stroke',n=>n.col===3?'var(--border-strong)':'none').attr('stroke-width',.8).append('title').text(n=>n.label+' — '+Math.round(n.value*10)/10);
+nd.filter(n=>n.col<3||n.col===4).append('text').attr('class','nl').attr('dominant-baseline','central').attr('x',n=>n.col===0?n.x0-6:n.x1+5).attr('y',n=>(n.y0+n.y1)/2).attr('text-anchor',n=>n.col===0?'end':'start').text(n=>n.label.replace('Carga ',''));
+nd.filter(n=>n.col===3||n.col===5).each(function(n){const t=d3.select(this).append('text').attr('class',n.col===3?'bl':'bi').attr('text-anchor','middle').attr('x',(n.x0+n.x1)/2);const k=n.lines.length,cy=(n.y0+n.y1)/2;n.lines.forEach((s,i)=>t.append('tspan').attr('x',(n.x0+n.x1)/2).attr('y',cy+(i-(k-1)/2)*15).attr('dominant-baseline','central').text(s));});
+['Sensor','Dados','Features','Dimensões','Nível / escala','Aptidão'].forEach((h,i)=>svg.append('text').attr('class','hd').attr('x',(X[i][0]+X[i][1])/2).attr('y',18).attr('text-anchor','middle').text(h));
 function trace(n,down,out){(down?n.sourceLinks:n.targetLinks).forEach(l=>{out.add(l);trace(down?l.target:l.source,down,out);});return out;}
 nd.on('mouseenter',(e,n)=>{const s=new Set();trace(n,true,s);trace(n,false,s);ln.attr('stroke-opacity',l=>s.has(l)?.75:.06);}).on('mouseleave',()=>ln.attr('stroke-opacity',.38));
 const b=svg.node().getBBox();
