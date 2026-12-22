@@ -88,49 +88,52 @@
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:760px;margin:0 auto}
-.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
-.lg span{display:flex;align-items:center;gap:5px}
-.lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
-#sk{display:block;margin:0 auto}
-#sk text{font-family:var(--font-sans)}
-.nl{font-size:11px;fill:var(--text-primary);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
-.bl{font-size:12px;font-weight:500;fill:var(--text-primary)}
-.bi{font-size:12px;font-weight:500;fill:var(--surface-1)}
-.hd{font-size:12px;fill:var(--text-secondary);font-weight:500}
-.lk{transition:stroke-opacity .15s}
+  </svg><div id="vis-container"><h2 class="sr-only">Diagrama de Sankey Sensor, Dados, Features, Dimensões, Escala e Aptidão para a monitorização do condutor, com 128 referências da Tabela 4 do artigo.</h2>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
+#sk text{font-size:12px;fill:var(--text-primary);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
+#sk text.h{font-size:12px;fill:var(--text-secondary);font-weight:500}
 </style>
-<h2 class="sr-only">Diagrama de Sankey: sensores, dados, features, dimensões do estado do condutor, nível ou escala de cada dimensão e aptidão por nível SAE (apto a conduzir nos níveis 0 a 2, apto a retomar o controlo no nível 3), segundo Halin et al. (2021)</h2>
-<div class="wrap">
-<div class="lg" id="lg"></div>
-<svg id="sk" width="100%" viewBox="0 0 700 690" role="img" aria-label="Sankey em seis etapas: sensores, dados, features, cinco dimensões do estado do condutor, níveis ou escalas de cada dimensão e duas saídas de aptidão por nível SAE: apto a conduzir (SAE 0 a 2) e apto a retomar o controlo (SAE 3). As larguras até às dimensões e na distração por tipo vêm da Tabela 4; as restantes são ilustrativas."></svg>
+<div class="lg">
+<span><i style="background:#257de0"></i>Visão</span>
+<span><i style="background:#f47230"></i>Voz</span>
+<span><i style="background:#00b894"></i>Fisiológico</span>
+<span><i style="background:#6a4ce2"></i>Veículo</span>
+<span><i style="background:#f2a600"></i>Ambiente</span>
+<span><i style="background:#878787;opacity:.5"></i>Cinzento: larguras ilustrativas</span>
 </div>
+<div class="lg">
+<span><i style="background:#555;opacity:.6"></i>Cor densa: contagem da Tabela 4 (fiel ao artigo)</span>
+<span><i style="background:#555;opacity:.22"></i>Cor clara: alocação nossa (Sensor, Dados, Features)</span>
+<span>† sem entrada nas Tabelas 4 e 5</span>
+</div>
+<svg id="sk" width="100%" role="img" aria-label="Sankey com 11 sensores, 11 tipos de dados, 16 features, 5 dimensões, 14 níveis de escala e 2 aptidões. Total de 128 referências: sonolência 35, carga mental 24, distração 33, emoções 21, sob influência 15." style="display:block;margin:0 auto"></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
 <script>
-const tm=document.documentElement.dataset.mode;
-const dark=tm?tm==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-const F={vis:['Imagem / vídeo','#257de0','#338ced'],voz:['Voz / áudio','#f47230','#e76624'],fis:['Fisiológico / RF','#00b894','#00a888'],veic:['Veículo (CAN)','#6a4ce2','#9887ef'],amb:['Ambiente','#f2a600','#d28e05']};
-const C=k=>dark?F[k][2]:F[k][1];
-const GR='#878787';
-document.getElementById('lg').innerHTML=Object.keys(F).map(k=>'<span><i style="background:'+C(k)+'"></i>'+F[k][0]+'</span>').join('')+'<span><i style="background:'+GR+'"></i>Níveis e aptidão (larguras ilustrativas, exceto os tipos de distração)</span><span style="color:var(--text-muted)">Largura = nº de referências (Tabela 4). Passa o rato num nó.</span>';
-const N=[];
-const add=(a,col)=>a.forEach(([id,label,fam,lines,ill])=>N.push({id,label,fam,col,lines,ill}));
-add([['s_cam','Câmara interna','vis'],['s_mic','Microfone','voz'],['s_mmw','mmWave interno','fis'],['s_seat','Assento','fis'],['s_whl','Volante','fis'],['s_belt','Cinto','fis'],['s_wear','Wearable','fis'],['s_eeg','EEG (elétrodos)','fis'],['s_can','CAN bus','veic'],['s_ext','Câmara externa','amb'],['s_lid','LIDAR','amb']],0);
-add([['d_face','Vídeo facial','vis'],['d_ther','Vídeo térmico','vis'],['d_aud','Áudio / fala','voz'],['d_rad','Eco radar mmWave','fis'],['d_prs','Pressão assento','fis'],['d_car','ECG / PPG / BCG','fis'],['d_eeg','Sinal EEG','fis'],['d_eda','Sinal EDA','fis'],['d_can','Sinais CAN','veic'],['d_sce','Cena exterior','amb']],1);
-add([['f_gaze','Olhar (gaze)','vis'],['f_blink','Piscar / PERCLOS','vis'],['f_pupil','Diâm. pupilar','vis'],['f_face','Expr. faciais','vis'],['f_post','Postura cabeça/corpo','vis'],['f_hands','Mãos','vis'],['f_temp','Temp. corporal','vis'],['f_resp','Respiração','vis'],['f_voice','Voz / fala','voz'],['f_heart','Atividade cardíaca','fis'],['f_brain','Atividade cerebral','fis'],['f_eda','Cond. cutânea (EDA)','fis'],['f_wheel','Volante','veic'],['f_lane','Posição na faixa','veic'],['f_speed','Velocidade / travão','veic'],['f_ctx','Contexto (trânsito)','amb']],2);
-add([['x_drow','Sonolência',null,['Sonolência']],['x_mw','Carga mental',null,['Carga','mental']],['x_dist','Distração',null,['Distração']],['x_emo','Emoções',null,['Emoções']],['x_dui','Sob influência',null,['Sob','influência']]],3);
-add([['n_ale','Alerta',null,null,1],['n_son','Sonolento',null,null,1],['n_bai','Carga baixa',null,null,1],['n_med','Carga média',null,null,1],['n_alt','Carga alta',null,null,1],['n_man','Manual'],['n_vis','Visual'],['n_aud','Auditiva'],['n_cog','Cognitiva'],['n_str','Stress',null,null,1],['n_rai','Raiva',null,null,1],['n_b1','BAC < 0,05',null,null,1],['n_b2','BAC 0,05–0,08',null,null,1],['n_b3','BAC ≥ 0,08',null,null,1]],4);
-add([['a_drive','Apto a conduzir (SAE 0–2)',null,['Apto a','conduzir','SAE 0–2']],['a_take','Apto a retomar controlo (SAE 3)',null,['Apto a','retomar','controlo','SAE 3']]],5);
-const L=[
-['s_cam','d_face',50],['s_cam','d_ther',6],['s_mic','d_aud',4],['s_mmw','d_rad',4],['s_seat','d_prs',1],['s_seat','d_car',5],['s_whl','d_car',1],['s_belt','d_car',1],['s_wear','d_car',5],['s_wear','d_eda',7],['s_eeg','d_eeg',6],['s_can','d_can',28],['s_ext','d_sce',8],['s_lid','d_sce',1],
-['d_face','f_gaze',15],['d_face','f_blink',15],['d_face','f_pupil',12],['d_face','f_face',3],['d_face','f_post',3],['d_face','f_hands',1],['d_face','f_heart',1],
-['d_ther','f_resp',4],['d_ther','f_temp',2],['d_aud','f_voice',4],['d_rad','f_heart',3],['d_rad','f_resp',1],['d_prs','f_post',1],['d_car','f_heart',11],['d_car','f_resp',1],['d_eeg','f_brain',6],['d_eda','f_eda',7],
-['d_can','f_wheel',8],['d_can','f_lane',10],['d_can','f_speed',10],['d_sce','f_lane',5],['d_sce','f_ctx',4],
-['f_gaze','x_drow',1],['f_gaze','x_mw',5],['f_gaze','x_dist',8],['f_gaze','x_dui',1],
-['f_blink','x_drow',11],['f_blink','x_mw',2],['f_blink','x_dist',2],
+const C={vis:'#257de0',voz:'#f47230',fis:'#00b894',veic:'#6a4ce2',amb:'#f2a600',cin:'#878787'};
+const N=[
+['s_cam','Câmara interna',0,'vis'],['s_mic','Microfone',0,'voz'],['s_mmw','mmWave interno †',0,'fis'],['s_seat','Assento',0,'fis'],['s_whl','Volante',0,'fis'],['s_belt','Cinto',0,'fis'],['s_wear','Wearable',0,'fis'],['s_eeg','EEG (elétrodos) †',0,'fis'],['s_can','CAN bus',0,'veic'],['s_ext','Câmara externa',0,'amb'],['s_lid','LIDAR †',0,'amb'],
+['d_rgb','Vídeo RGB †',1,'vis'],['d_nir','Vídeo IR (NIR) †',1,'vis'],['d_ther','Vídeo térmico',1,'fis'],['d_aud','Áudio/fala',1,'voz'],['d_rad','Eco radar mmWave †',1,'fis'],['d_prs','Pressão assento',1,'fis'],['d_car','ECG/PPG/BCG',1,'fis'],['d_eeg','Sinal EEG †',1,'fis'],['d_eda','Sinal EDA',1,'fis'],['d_can','Sinais CAN',1,'veic'],['d_sce','Cena exterior',1,'amb'],
+['f_gaze','Olhar',2,'vis'],['f_blink','Piscar/PERCLOS',2,'vis'],['f_pupil','Pupila',2,'vis'],['f_face','Expressão facial',2,'vis'],['f_post','Postura',2,'vis'],['f_hands','Mãos',2,'vis'],['f_temp','Temperatura',2,'fis'],['f_resp','Respiração',2,'fis'],['f_voice','Voz',2,'voz'],['f_heart','Coração',2,'fis'],['f_brain','Atividade cerebral',2,'fis'],['f_eda','EDA',2,'fis'],['f_wheel','Volante (ação)',2,'veic'],['f_lane','Faixa/lateral',2,'veic'],['f_speed','Velocidade/travão',2,'veic'],['f_ctx','Contexto trânsito',2,'amb'],
+['x_drow','Sonolência',3,'cin'],['x_mw','Carga mental',3,'cin'],['x_dist','Distração',3,'cin'],['x_emo','Emoções',3,'cin'],['x_dui','Sob influência',3,'cin'],
+['n_ale','Alerta',4,'cin'],['n_son','Sonolento',4,'cin'],['n_bai','Baixa (0-back)',4,'cin'],['n_med','Média (1-back)',4,'cin'],['n_alt','Alta (2-back)',4,'cin'],['n_man','Manual',4,'cin'],['n_vis','Visual',4,'cin'],['n_aud','Auditiva',4,'cin'],['n_cog','Cognitiva',4,'cin'],['n_str','Stress',4,'cin'],['n_rai','Raiva',4,'cin'],['n_b1','BAC < 0,05 †',4,'cin'],['n_b2','BAC 0,05–0,08 †',4,'cin'],['n_b3','BAC ≥ 0,08 †',4,'cin'],
+['a_drive','Conduzir (SAE 0–2)',5,'cin'],['a_take','Retomar (SAE 3)',5,'cin']
+];
+const L=[];
+const A=(a,b,v)=>L.push({source:a,target:b,value:v,t:'A'});
+const T=(a,b,v)=>L.push({source:a,target:b,value:v,t:'T'});
+const G=(a,b,v)=>L.push({source:a,target:b,value:v,t:'G'});
+[['s_cam','d_rgb',22],['s_cam','d_nir',29],['s_cam','d_ther',6],['s_mic','d_aud',4],['s_mmw','d_rad',4],['s_seat','d_prs',1],['s_seat','d_car',5],['s_whl','d_car',1],['s_belt','d_car',1],['s_wear','d_car',5],['s_wear','d_eda',7],['s_eeg','d_eeg',6],['s_can','d_can',28],['s_ext','d_sce',8],['s_lid','d_sce',1],
+['d_rgb','f_gaze',6],['d_rgb','f_blink',7],['d_rgb','f_pupil',3],['d_rgb','f_face',2],['d_rgb','f_post',2],['d_rgb','f_hands',1],['d_rgb','f_heart',1],
+['d_nir','f_gaze',9],['d_nir','f_blink',9],['d_nir','f_pupil',9],['d_nir','f_face',1],['d_nir','f_post',1],
+['d_ther','f_resp',4],['d_ther','f_temp',2],['d_aud','f_voice',4],['d_rad','f_heart',3],['d_rad','f_resp',1],['d_prs','f_post',1],['d_car','f_heart',11],['d_car','f_resp',1],['d_eeg','f_brain',6],['d_eda','f_eda',7],['d_can','f_wheel',8],['d_can','f_lane',10],['d_can','f_speed',10],['d_sce','f_lane',5],['d_sce','f_ctx',4]
+].forEach(x=>A(...x));
+[['f_gaze','x_drow',1],['f_gaze','x_mw',5],['f_gaze','x_dist',8],['f_gaze','x_dui',1],
+['f_blink','x_drow',11],['f_blink','x_mw',2],['f_blink','x_dist',2],['f_blink','x_emo',1],
 ['f_pupil','x_drow',3],['f_pupil','x_mw',5],['f_pupil','x_dist',2],['f_pupil','x_emo',1],['f_pupil','x_dui',1],
 ['f_face','x_drow',1],['f_face','x_emo',2],['f_post','x_drow',2],['f_post','x_dist',2],['f_hands','x_dist',1],['f_temp','x_dui',2],
 ['f_resp','x_drow',2],['f_resp','x_emo',3],['f_resp','x_dui',1],['f_voice','x_emo',2],['f_voice','x_dui',2],
@@ -139,30 +142,40 @@ const L=[
 ['f_eda','x_drow',1],['f_eda','x_mw',1],['f_eda','x_dist',1],['f_eda','x_emo',4],
 ['f_wheel','x_drow',3],['f_wheel','x_mw',1],['f_wheel','x_dist',3],['f_wheel','x_emo',1],
 ['f_lane','x_drow',5],['f_lane','x_mw',1],['f_lane','x_dist',5],['f_lane','x_dui',4],
-['f_speed','x_drow',2],['f_speed','x_dist',5],['f_speed','x_emo',1],['f_speed','x_dui',2],
-['f_ctx','x_mw',4],
-['x_drow','n_ale',17.5],['x_drow','n_son',17.5],['x_mw','n_bai',8],['x_mw','n_med',8],['x_mw','n_alt',8],
+['f_speed','x_drow',2],['f_speed','x_dist',5],['f_speed','x_emo',1],['f_speed','x_dui',2],['f_ctx','x_mw',4]
+].forEach(x=>T(...x));
+[['x_drow','n_ale',17.5],['x_drow','n_son',17.5],['x_mw','n_bai',8],['x_mw','n_med',8],['x_mw','n_alt',8],
 ['x_dist','n_man',2],['x_dist','n_vis',11],['x_dist','n_aud',7],['x_dist','n_cog',13],
-['x_emo','n_str',10],['x_emo','n_rai',10],['x_dui','n_b1',5],['x_dui','n_b2',5],['x_dui','n_b3',5]];
-const lv={n_ale:17.5,n_son:17.5,n_bai:8,n_med:8,n_alt:8,n_man:2,n_vis:11,n_aud:7,n_cog:13,n_str:10,n_rai:10,n_b1:5,n_b2:5,n_b3:5};
-Object.keys(lv).forEach(k=>{L.push([k,'a_drive',lv[k]/2]);L.push([k,'a_take',lv[k]/2]);});
-const sk=d3.sankey().nodeId(d=>d.id).nodeWidth(10).nodePadding(11).nodeSort(null).nodeAlign(d3.sankeyLeft).extent([[92,34],[680,664]]);
-const g=sk({nodes:N.map(d=>({...d})),links:L.map(([s,t,v])=>({source:s,target:t,value:v}))});
-const X=[[92,102],[166,176],[290,300],[420,490],[536,546],[624,680]];
-g.nodes.forEach(n=>{n.x0=X[n.col][0];n.x1=X[n.col][1];});
+['x_emo','n_str',10.5],['x_emo','n_rai',10.5],['x_dui','n_b1',5],['x_dui','n_b2',5],['x_dui','n_b3',5]
+].forEach(x=>G(...x));
+N.filter(n=>n[2]===4).forEach(n=>{const v=L.filter(l=>l.target===n[0]).reduce((s,l)=>s+l.value,0);G(n[0],'a_drive',v/2);G(n[0],'a_take',v/2);});
+const nodes=N.map(n=>({id:n[0],name:n[1],col:n[2],fam:n[3]}));
+const W=960,H=650;
+const X=[125,245,385,530,670,810];
+const sk=d3.sankey().nodeId(d=>d.id).nodeWidth(10).nodePadding(10).nodeSort(null).nodeAlign(d3.sankeyLeft).extent([[0,34],[W,H]]);
+const g=sk({nodes,links:L});
+g.nodes.forEach(n=>{n.x0=X[n.col];n.x1=n.x0+10;});
 sk.update(g);
-const lf=l=>l.source.col===0?l.target.fam:(l.source.col<3?l.source.fam:null);
-const ill=l=>(l.source.col===3&&l.source.id!=='x_dist')||l.source.col===4;
 const svg=d3.select('#sk');
-const ln=svg.append('g').attr('fill','none').selectAll('path').data(g.links).join('path').attr('class','lk').attr('d',d3.sankeyLinkHorizontal()).attr('stroke',l=>lf(l)?C(lf(l)):GR).attr('stroke-width',l=>Math.max(1,l.width)).attr('stroke-opacity',.38);
-ln.append('title').text(l=>l.source.label+' → '+l.target.label+' (peso '+Math.round(l.value*10)/10+(ill(l)?', ilustrativo':'')+')');
-const nd=svg.append('g').selectAll('g').data(g.nodes).join('g');
-nd.append('rect').attr('x',n=>n.x0).attr('y',n=>n.y0).attr('width',n=>n.x1-n.x0).attr('height',n=>Math.max(1.5,n.y1-n.y0)).attr('rx',n=>n.col>=3?4:1).attr('fill',n=>n.col<3?C(n.fam):(n.col===5?'var(--text-primary)':(n.col===4?GR:'var(--bg-neutral)'))).attr('stroke',n=>n.col===3?'var(--border-strong)':'none').attr('stroke-width',.8).append('title').text(n=>n.label+' — '+Math.round(n.value*10)/10);
-nd.filter(n=>n.col<3||n.col===4).append('text').attr('class','nl').attr('dominant-baseline','central').attr('x',n=>n.col===0?n.x0-6:n.x1+5).attr('y',n=>(n.y0+n.y1)/2).attr('text-anchor',n=>n.col===0?'end':'start').text(n=>n.label.replace('Carga ',''));
-nd.filter(n=>n.col===3||n.col===5).each(function(n){const t=d3.select(this).append('text').attr('class',n.col===3?'bl':'bi').attr('text-anchor','middle').attr('x',(n.x0+n.x1)/2);const k=n.lines.length,cy=(n.y0+n.y1)/2;n.lines.forEach((s,i)=>t.append('tspan').attr('x',(n.x0+n.x1)/2).attr('y',cy+(i-(k-1)/2)*15).attr('dominant-baseline','central').text(s));});
-['Sensor','Dados','Features','Dimensões','Nível / escala','Aptidão'].forEach((h,i)=>svg.append('text').attr('class','hd').attr('x',(X[i][0]+X[i][1])/2).attr('y',18).attr('text-anchor','middle').text(h));
-function trace(n,down,out){(down?n.sourceLinks:n.targetLinks).forEach(l=>{out.add(l);trace(down?l.target:l.source,down,out);});return out;}
-nd.on('mouseenter',(e,n)=>{const s=new Set();trace(n,true,s);trace(n,false,s);ln.attr('stroke-opacity',l=>s.has(l)?.75:.06);}).on('mouseleave',()=>ln.attr('stroke-opacity',.38));
-const b=svg.node().getBBox();
-svg.attr('viewBox',[b.x-10,b.y-8,b.width+20,b.height+16].join(' '));
+const fam={};nodes.forEach(n=>fam[n.id]=n);
+const lk=svg.append('g').attr('fill','none');
+lk.selectAll('path').data(g.links).join('path')
+ .attr('d',d3.sankeyLinkHorizontal())
+ .attr('stroke',d=>d.t==='G'?C.cin:C[d.source.fam])
+ .attr('stroke-opacity',d=>d.t==='T'?0.55:(d.t==='A'?0.22:0.3))
+ .attr('stroke-width',d=>Math.max(1,d.width))
+ .append('title').text(d=>d.source.name+' → '+d.target.name+': '+(+d.value.toFixed(1))+(d.t==='T'?' (Tabela 4)':d.t==='A'?' (alocação ilustrativa)':(d.source.col===3&&d.source.id==='x_dist'?' (Tabela 4)':' (ilustrativo)')));
+svg.append('g').selectAll('rect').data(g.nodes).join('rect')
+ .attr('x',d=>d.x0).attr('y',d=>d.y0).attr('width',10).attr('height',d=>Math.max(1,d.y1-d.y0))
+ .attr('fill',d=>C[d.fam]).attr('opacity',d=>d.col>=3?0.75:1)
+ .append('title').text(d=>d.name+': '+(+d.value.toFixed(1)));
+svg.append('g').selectAll('text').data(g.nodes).join('text')
+ .attr('x',d=>d.col===0?d.x0-6:d.x1+6).attr('y',d=>(d.y0+d.y1)/2).attr('dy','0.35em')
+ .attr('text-anchor',d=>d.col===0?'end':'start')
+ .text(d=>d.col===3?d.name+' ('+(+d.value.toFixed(1))+')':d.name);
+const hd=['Sensor','Dados','Features','Dimensões','Escala/nível','Aptidão'];
+svg.append('g').selectAll('text').data(hd).join('text').attr('class','h')
+ .attr('x',(d,i)=>X[i]+(i===0?10:0)).attr('y',14).attr('text-anchor',(d,i)=>i===0?'end':'start').text(d=>d);
+const b=svg.node().getBBox();const p=8;
+svg.attr('viewBox',[b.x-p,b.y-p,b.width+2*p,b.height+2*p].join(' '));
 </script></div></body></html>
