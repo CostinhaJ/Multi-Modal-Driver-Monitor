@@ -88,14 +88,16 @@
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><h2 class="sr-only">Diagrama de Sankey Sensor, Dados, Features, Dimensões, Escala e Aptidão para a monitorização do condutor, com 128 referências da Tabela 4 do artigo.</h2>
+  </svg><div id="vis-container"><h2 class="sr-only">Diagrama de Sankey interativo Sensor, Dados, Features, Dimensões, Escala e Aptidão para a monitorização do condutor, com 128 referências da Tabela 4 do artigo.</h2>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--text-secondary);margin:0 0 6px}
 .lg span{display:inline-flex;align-items:center;gap:5px}
 .lg i{display:inline-block;width:14px;height:8px;border-radius:2px}
-#sk text{font-size:12px;fill:var(--text-primary);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round}
-#sk text.h{font-size:12px;fill:var(--text-secondary);font-weight:500}
+#sk text{font-size:12px;fill:var(--text-primary);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round;transition:opacity .15s}
+#sk text.h{fill:var(--text-secondary);font-weight:500}
+#sk path,#sk rect{transition:stroke-opacity .15s,opacity .15s}
+#sk .nd,#sk .lk{cursor:pointer}
 </style>
 <div class="lg">
 <span><i style="background:#257de0"></i>Visão</span>
@@ -109,8 +111,9 @@
 <span><i style="background:#555;opacity:.6"></i>Cor densa: contagem da Tabela 4 (fiel ao artigo)</span>
 <span><i style="background:#555;opacity:.22"></i>Cor clara: alocação nossa (Sensor, Dados, Features)</span>
 <span>† sem entrada nas Tabelas 4 e 5</span>
+<span>Passa o rato num nó ou fluxo para ver o percurso</span>
 </div>
-<svg id="sk" width="100%" role="img" aria-label="Sankey com 11 sensores, 11 tipos de dados, 16 features, 5 dimensões, 14 níveis de escala e 2 aptidões. Total de 128 referências: sonolência 35, carga mental 24, distração 33, emoções 21, sob influência 15." style="display:block;margin:0 auto"></svg>
+<svg id="sk" width="100%" viewBox="0 0 1100 690" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sankey com 11 sensores, 11 tipos de dados, 16 features, 5 dimensões, 14 níveis de escala e 2 aptidões. Total de 128 referências: sonolência 35, carga mental 24, distração 33, emoções 21, sob influência 15." style="display:block;margin:0 auto"></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
 <script>
@@ -157,25 +160,54 @@ const g=sk({nodes,links:L});
 g.nodes.forEach(n=>{n.x0=X[n.col];n.x1=n.x0+10;});
 sk.update(g);
 const svg=d3.select('#sk');
-const fam={};nodes.forEach(n=>fam[n.id]=n);
-const lk=svg.append('g').attr('fill','none');
-lk.selectAll('path').data(g.links).join('path')
+const baseOp=d=>d.t==='T'?0.55:(d.t==='A'?0.22:0.3);
+const linkSel=svg.append('g').attr('fill','none').selectAll('path').data(g.links).join('path').attr('class','lk')
  .attr('d',d3.sankeyLinkHorizontal())
  .attr('stroke',d=>d.t==='G'?C.cin:C[d.source.fam])
- .attr('stroke-opacity',d=>d.t==='T'?0.55:(d.t==='A'?0.22:0.3))
- .attr('stroke-width',d=>Math.max(1,d.width))
- .append('title').text(d=>d.source.name+' → '+d.target.name+': '+(+d.value.toFixed(1))+(d.t==='T'?' (Tabela 4)':d.t==='A'?' (alocação ilustrativa)':(d.source.col===3&&d.source.id==='x_dist'?' (Tabela 4)':' (ilustrativo)')));
-svg.append('g').selectAll('rect').data(g.nodes).join('rect')
+ .attr('stroke-opacity',baseOp)
+ .attr('stroke-width',d=>Math.max(1,d.width));
+linkSel.append('title').text(d=>d.source.name+' → '+d.target.name+': '+(+d.value.toFixed(1))+(d.t==='T'?' (Tabela 4)':d.t==='A'?' (alocação ilustrativa)':(d.source.id==='x_dist'?' (Tabela 4)':' (ilustrativo)')));
+const nodeOp=d=>d.col>=3?0.75:1;
+const nodeSel=svg.append('g').selectAll('rect').data(g.nodes).join('rect').attr('class','nd')
  .attr('x',d=>d.x0).attr('y',d=>d.y0).attr('width',10).attr('height',d=>Math.max(1,d.y1-d.y0))
- .attr('fill',d=>C[d.fam]).attr('opacity',d=>d.col>=3?0.75:1)
- .append('title').text(d=>d.name+': '+(+d.value.toFixed(1)));
-svg.append('g').selectAll('text').data(g.nodes).join('text')
+ .attr('fill',d=>C[d.fam]).attr('opacity',nodeOp);
+nodeSel.append('title').text(d=>d.name+': '+(+d.value.toFixed(1)));
+const labSel=svg.append('g').selectAll('text').data(g.nodes).join('text').attr('class','nd')
  .attr('x',d=>d.col===0?d.x0-6:d.x1+6).attr('y',d=>(d.y0+d.y1)/2).attr('dy','0.35em')
  .attr('text-anchor',d=>d.col===0?'end':'start')
  .text(d=>d.col===3?d.name+' ('+(+d.value.toFixed(1))+')':d.name);
 const hd=['Sensor','Dados','Features','Dimensões','Escala/nível','Aptidão'];
 svg.append('g').selectAll('text').data(hd).join('text').attr('class','h')
  .attr('x',(d,i)=>X[i]+(i===0?10:0)).attr('y',14).attr('text-anchor',(d,i)=>i===0?'end':'start').text(d=>d);
-const b=svg.node().getBBox();const p=8;
-svg.attr('viewBox',[b.x-p,b.y-p,b.width+2*p,b.height+2*p].join(' '));
+function trace(starts,links){
+ const nS=new Set(),lS=new Set();
+ const up=n=>{nS.add(n);n.targetLinks.forEach(l=>{lS.add(l);if(!nS.has(l.source)||true)up(l.source);});};
+ const dn=n=>{nS.add(n);n.sourceLinks.forEach(l=>{lS.add(l);dn(l.target);});};
+ starts.forEach(n=>{up(n);dn(n);});
+ links.forEach(l=>{lS.add(l);up(l.source);dn(l.target);});
+ return [nS,lS];
+}
+function hi(nS,lS){
+ linkSel.attr('stroke-opacity',d=>lS.has(d)?Math.min(0.85,baseOp(d)+0.35):0.03);
+ nodeSel.attr('opacity',d=>nS.has(d)?1:0.12);
+ labSel.attr('opacity',d=>nS.has(d)?1:0.18);
+}
+function reset(){
+ linkSel.attr('stroke-opacity',baseOp);
+ nodeSel.attr('opacity',nodeOp);
+ labSel.attr('opacity',1);
+}
+const onNode=(e,d)=>{const r=trace([d],[]);hi(r[0],r[1]);};
+nodeSel.on('mouseenter',onNode).on('mouseleave',reset);
+labSel.on('mouseenter',onNode).on('mouseleave',reset);
+linkSel.on('mouseenter',(e,d)=>{const r=trace([],[d]);hi(r[0],r[1]);}).on('mouseleave',reset);
+function fit(){
+ const b=svg.node().getBBox();const p=14;
+ svg.attr('viewBox',[b.x-p,b.y-p,b.width+2*p,b.height+2*p].join(' '));
+}
+fit();
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>requestAnimationFrame(fit));}
+window.addEventListener('load',fit);
+setTimeout(fit,400);
+setTimeout(fit,1200);
 </script></div></body></html>
